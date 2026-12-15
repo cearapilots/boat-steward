@@ -1,7 +1,7 @@
 import { ReactNode, useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Wrench, History, Settings, Menu, X, Calendar, LogOut, Anchor, ChevronDown, ChevronUp, BarChart3, DollarSign, Hammer, Navigation } from "lucide-react";
+import { LayoutDashboard, Wrench, History, Settings, Menu, X, Calendar, LogOut, Anchor, ChevronDown, ChevronUp, BarChart3, DollarSign, Hammer, Navigation, Ship } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/AuthProvider";
 import cemapiLogo from "@/assets/cemapi-logo.png";
@@ -13,8 +13,13 @@ const navItemsTop = [
   { to: "/calendario", label: "Calendário", icon: Calendar },
   { to: "/operacoes",  label: "Operações",  icon: BarChart3 },
   { to: "/manutencao", label: "Manutenção", icon: Hammer   },
+  { to: "/docagens",   label: "Docagens",   icon: Ship     },
   { to: "/ais",        label: "AIS",        icon: Navigation },
 ];
+
+// Item ativo também nas páginas filhas (/docagens/:id).
+const ativo = (pathname: string, to: string) =>
+  pathname === to || (to !== "/" && pathname.startsWith(to + "/"));
 
 const CUSTOS_SUBITEMS = [
   { to: "/custos", label: "Estatísticas" },
@@ -117,7 +122,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         </div>
         <nav className="flex-1 px-3 pt-4 space-y-1">
           {navItemsTop.map(({ to, label, icon }) => (
-            <NavLink key={to} to={to} label={label} icon={icon} active={location.pathname === to} desktop />
+            <NavLink key={to} to={to} label={label} icon={icon} active={ativo(location.pathname, to)} desktop />
           ))}
 
           {/* Provas de Mar — expandable */}
@@ -229,7 +234,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         {mobileOpen && (
           <nav className="md:hidden border-b bg-card px-4 pb-3 space-y-1">
             {navItemsTop.map(({ to, label, icon }) => (
-              <NavLink key={to} to={to} label={label} icon={icon} active={location.pathname === to} onClick={() => setMobileOpen(false)} desktop={false} />
+              <NavLink key={to} to={to} label={label} icon={icon} active={ativo(location.pathname, to)} onClick={() => setMobileOpen(false)} desktop={false} />
             ))}
 
             {/* Provas de Mar mobile */}

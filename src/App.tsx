@@ -21,6 +21,9 @@ import CustosPage from "@/pages/CustosPage";
 import CustosDetalhesPage from "@/pages/CustosDetalhesPage";
 import ManutencaoPage from "@/pages/ManutencaoPage";
 import AisPage from "@/pages/AisPage";
+import DocagensPage from "@/pages/DocagensPage";
+import DocagemPage from "@/pages/DocagemPage";
+import DocagemRelatorioPage from "@/pages/DocagemRelatorioPage";
 
 const queryClient = new QueryClient();
 
@@ -48,6 +51,15 @@ const App = () => (
         <AuthProvider>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
+            {/* O relatório da docagem é página de impressão: fica fora do AppLayout. */}
+            <Route
+              path="/docagens/:id/relatorio"
+              element={
+                <ProtectedRoute>
+                  <DocagemRelatorioPage />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="*"
               element={
@@ -62,6 +74,8 @@ const App = () => (
                       <Route path="/operacoes" element={<OperacoesPage />} />
                       <Route path="/manutencao" element={<ManutencaoPage />} />
                       <Route path="/ais" element={<AisPage />} />
+                      <Route path="/docagens" element={<DocagensPage />} />
+                      <Route path="/docagens/:id" element={<DocagemPage />} />
                       <Route path="/custos" element={<CustosPage />} />
                       <Route path="/custos/detalhes" element={<CustosDetalhesPage />} />
                       <Route path="/provas-mar/registrar" element={<ProvasMarRegistrar />} />
