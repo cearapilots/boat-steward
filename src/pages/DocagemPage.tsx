@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import {
   CAPACIDADE_BACIA_L, CHECKLIST_COLETA, CHECKLIST_ENCERRAMENTO, CHECKLIST_LIMPEZA, CHECKLIST_MONTAGEM,
   ESTADOS_LONA, ETAPAS_DOCUMENTO, ETAPAS_FOTO, MOTIVOS_SUSPENSAO, VOLUME_ESTIMADO_L,
-  fmtData, fmtHora, fmtNumero, inputLocalParaIso, isoParaInputLocal, numeroBR, progressoEtapas,
+  fmtData, fmtHora, fmtNumero, inputLocalParaIso, isoParaInputLocal, itemFeito, numeroBR, progressoEtapas,
   statusDocagem, textoSolicitacao,
   type Docagem, type DocagemAnexo, type EtapaAnexo, type ItemChecklist, type ProgressoEtapa,
 } from "@/lib/docagem";
@@ -105,7 +105,7 @@ function ListaChecklist({ itens, marcados, onMarcar }: {
     <div className="space-y-2">
       <p className="text-xs text-muted-foreground">Procedimento do plano: já vem marcado. Desmarque o que não foi feito.</p>
       {itens.map((item) => {
-        const feito = marcados[item.chave] === true;
+        const feito = itemFeito(marcados, item.chave);
         return (
           <label
             key={item.chave}
@@ -387,13 +387,13 @@ export default function DocagemPage() {
           )}
         </Secao>
 
-        {/* 2 ─ Montagem e teste */}
-        <Secao valor="montagem" numero={2} titulo="Montagem e teste com água limpa" progresso={progresso.montagem}>
+        {/* 2 ─ Montagem e içamento */}
+        <Secao valor="montagem" numero={2} titulo="Montagem e içamento" progresso={progresso.montagem}>
           <Campo rotulo="Início da operação" dica="Quando a lancha foi assentada na bacia.">
             <CampoDataHora valor={form.inicio_operacao} onChange={(v) => mudar({ inicio_operacao: v })} />
           </Campo>
           <ListaChecklist itens={CHECKLIST_MONTAGEM} marcados={form.checklist} onMarcar={marcar} />
-          <AnexosDaEtapa docagemId={form.id} etapa="montagem" titulo="Fotos da montagem" dica={fotoEtapa("montagem").dica}
+          <AnexosDaEtapa docagemId={form.id} etapa="montagem" titulo="Fotos da montagem e do içamento" dica={fotoEtapa("montagem").dica}
             anexos={anexosDe("montagem")} criadoPor={criadoPor} tipo="foto" />
         </Secao>
 

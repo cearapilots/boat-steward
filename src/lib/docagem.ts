@@ -73,16 +73,21 @@ export type DocagemAnexo = {
 // ─── itens de conferência, na ordem do plano ─────────────────────────────────
 export type ItemChecklist = { chave: string; rotulo: string; obrigatorio?: boolean };
 
+// Etapa "Montagem e içamento" (era "Montagem e teste com água limpa" até
+// 22/12/2026). O teste com água passou para o começo da limpeza, que é quando o
+// plano o exige; a chave `teste_agua` não mudou.
 export const CHECKLIST_MONTAGEM: ItemChecklist[] = [
   { chave: "piso", rotulo: "Piso examinado, sem pedras nem materiais cortantes" },
-  { chave: "eva_lona", rotulo: "EVA inferior, lona e EVA superior nos pontos de apoio" },
+  { chave: "eva_lona", rotulo: "EVA inferior, lona e EVA superior nos pontos de apoio, lona sem dobras" },
+  { chave: "bases_berco", rotulo: "Bases de madeira e berço posicionados sobre a lona" },
   { chave: "bordas", rotulo: "Bordas de 30 cm montadas em todo o perímetro" },
-  { chave: "area_isolada", rotulo: "Área isolada, sem pessoas sob a carga no içamento" },
-  { chave: "teste_agua", rotulo: "Teste com água limpa: lona, cantos e apoios sem vazamento", obrigatorio: true },
+  { chave: "area_isolada", rotulo: "Área isolada, sem pessoas sob a carga durante o içamento" },
+  { chave: "assentada", rotulo: "Lancha assentada no berço pelo guindaste, com as bases estáveis" },
   { chave: "epis", rotulo: "EPIs: capacete, macacão, botas, luvas, óculos e respirador" },
 ];
 
 export const CHECKLIST_LIMPEZA: ItemChecklist[] = [
+  { chave: "teste_agua", rotulo: "Teste com água limpa antes da limpeza: lona, cantos e apoios sem vazamento", obrigatorio: true },
   { chave: "jato_na_bacia", rotulo: "Raspagem e hidrojateamento direcionados para dentro da bacia" },
   { chave: "sobras_separadas", rotulo: "Sobras de tinta e solventes separadas da água de lavagem" },
   { chave: "produtos_tampados", rotulo: "Produtos tampados, em local ventilado e longe de fontes de ignição" },
@@ -121,8 +126,8 @@ export const ESTADOS_LONA: Record<NonNullable<Docagem["lona_estado"]>, string> =
 };
 
 export const ETAPAS_FOTO: { etapa: EtapaAnexo; rotulo: string; dica: string }[] = [
-  { etapa: "montagem", rotulo: "Montagem e teste", dica: "Bacia montada, apoios com EVA, teste com água limpa" },
-  { etapa: "limpeza", rotulo: "Limpeza e pintura", dica: "Casco antes e depois da limpeza, pintura" },
+  { etapa: "montagem", rotulo: "Montagem e içamento", dica: "Bacia montada, apoios com EVA, lancha no berço" },
+  { etapa: "limpeza", rotulo: "Limpeza e pintura", dica: "Teste com água limpa, casco antes e depois da limpeza, pintura" },
   { etapa: "ocorrencia", rotulo: "Ocorrências", dica: "Vazamento, chuva forte, nível alto" },
   { etapa: "coleta", rotulo: "Coleta pela Eco+", dica: "Caminhão sugador, bacia esvaziada" },
   { etapa: "encerramento", rotulo: "Encerramento", dica: "Área limpa depois da remoção da lancha" },
@@ -152,8 +157,15 @@ export function statusDocagem(d: Docagem): StatusDocagem {
   return { chave: "prevista", rotulo: "Prevista", classe: "bg-slate-100 text-slate-700" };
 }
 
+// Só `false` é "não feito": a docagem nasce com tudo marcado, e item que não
+// existia quando ela foi criada (ex.: os da montagem e içamento, 22/12/2026)
+// também conta como feito. Ver CHECKLIST_PADRAO.
+export function itemFeito(checklist: Record<string, boolean> | null | undefined, chave: string) {
+  return checklist?.[chave] !== false;
+}
+
 function marcado(d: Docagem, chave: string) {
-  return d.checklist?.[chave] === true;
+  return itemFeito(d.checklist, chave);
 }
 
 // O número ao lado do título conta só o que precisa ser preenchido (horários,

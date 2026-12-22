@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useAnexosDocagem, useDocagem } from "@/hooks/useDocagens";
 import {
   CHECKLIST_COLETA, CHECKLIST_ENCERRAMENTO, CHECKLIST_LIMPEZA, CHECKLIST_MONTAGEM, ESTADOS_LONA,
-  ETAPAS_FOTO, MOTIVOS_SUSPENSAO, fmtData, fmtDataHora, fmtHora, fmtNumero, pendencias, rotuloEtapa,
+  ETAPAS_FOTO, MOTIVOS_SUSPENSAO, fmtData, fmtDataHora, fmtHora, fmtNumero, itemFeito, pendencias, rotuloEtapa,
   type Docagem, type ItemChecklist,
 } from "@/lib/docagem";
 
@@ -35,7 +35,7 @@ function Conferencia({ itens, d }: { itens: ItemChecklist[]; d: Docagem }) {
   return (
     <ul className="space-y-1 text-sm">
       {itens.map((i) => {
-        const ok = d.checklist?.[i.chave] === true;
+        const ok = itemFeito(d.checklist, i.chave);
         return (
           <li key={i.chave} className="flex gap-2">
             <span className={ok ? "font-bold text-green-700" : "font-bold text-amber-700"}>{ok ? "✓" : "✗"}</span>
@@ -112,7 +112,7 @@ export default function DocagemRelatorioPage() {
           ["Acompanhamento da CDC", d.cdc_acompanhou ? (d.cdc_acompanhantes || "sim") : "não houve"],
         ]} />
 
-        <Titulo>Montagem e teste com água limpa</Titulo>
+        <Titulo>Montagem e içamento</Titulo>
         <Conferencia itens={CHECKLIST_MONTAGEM} d={d} />
 
         <Titulo>Limpeza e pintura</Titulo>
